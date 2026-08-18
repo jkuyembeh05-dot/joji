@@ -1,0 +1,278 @@
+:root {
+  --bg: #0b0b0f;
+  --panel: #16161d;
+  --accent: #e50914;
+  --text: #f5f5f5;
+  --muted: #9a9aa5;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+}
+
+.app {
+  min-height: 100vh;
+}
+
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 0.85rem 2.5rem;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.95), rgba(0, 0, 0, 0.55));
+  backdrop-filter: blur(6px);
+}
+
+.brand {
+  color: var(--accent);
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  font-size: 1.35rem;
+}
+
+.nav-links {
+  display: flex;
+  gap: 1rem;
+}
+
+.nav-links a {
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 0.9rem;
+}
+
+.nav-links a:hover {
+  color: var(--text);
+}
+
+.search {
+  margin-left: auto;
+  padding: 0.5rem 0.9rem;
+  border-radius: 4px;
+  border: 1px solid #33333d;
+  background: rgba(0, 0, 0, 0.6);
+  color: var(--text);
+  min-width: 14rem;
+}
+
+.upload {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.upload-button,
+.btn {
+  border: none;
+  border-radius: 4px;
+  padding: 0.55rem 1.1rem;
+  font-weight: 700;
+  cursor: pointer;
+  background: #2b2b35;
+  color: var(--text);
+}
+
+.upload-button:hover,
+.btn:hover {
+  filter: brightness(1.2);
+}
+
+.upload-button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.upload-error {
+  color: var(--accent);
+  font-size: 0.8rem;
+}
+
+.btn.primary {
+  background: var(--text);
+  color: #111;
+  font-size: 1rem;
+}
+
+.hero {
+  position: relative;
+  height: 68vh;
+  min-height: 22rem;
+  overflow: hidden;
+}
+
+.hero-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(0.6);
+}
+
+.hero-copy {
+  position: absolute;
+  left: 2.5rem;
+  bottom: 3.5rem;
+  max-width: 34rem;
+}
+
+.hero-copy h1 {
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  margin: 0 0 0.75rem;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.8);
+}
+
+.hero-copy p {
+  color: #dcdce4;
+  line-height: 1.5;
+}
+
+.hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1.25rem;
+}
+
+.hero-meta {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.library {
+  padding: 2rem 2.5rem 4rem;
+}
+
+.notice {
+  color: var(--muted);
+}
+
+.row {
+  margin-bottom: 2.5rem;
+}
+
+.row-title {
+  font-size: 1.15rem;
+  margin: 0 0 0.9rem;
+}
+
+.row-cards {
+  display: flex;
+  gap: 0.75rem;
+  overflow-x: auto;
+  padding-bottom: 0.75rem;
+  scrollbar-width: thin;
+}
+
+.card {
+  position: relative;
+  flex: 0 0 15rem;
+  height: 9rem;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--panel);
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.card:hover {
+  transform: scale(1.06);
+  z-index: 2;
+}
+
+.card-art {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.card-play {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 1.75rem;
+  color: var(--text);
+  opacity: 0;
+  background: rgba(0, 0, 0, 0.4);
+  transition: opacity 0.2s ease;
+}
+
+.card:hover .card-play {
+  opacity: 1;
+}
+
+.card-title {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 0.5rem 0.65rem;
+  text-align: left;
+  font-size: 0.85rem;
+  color: var(--text);
+  background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.85));
+}
+
+.player-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.85);
+  padding: 2rem;
+}
+
+.player {
+  position: relative;
+  width: min(60rem, 100%);
+  background: var(--panel);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.player-video {
+  width: 100%;
+  max-height: 70vh;
+  background: #000;
+  display: block;
+}
+
+.player-meta {
+  padding: 1rem 1.5rem 1.5rem;
+}
+
+.player-meta h2 {
+  margin: 0 0 0.5rem;
+}
+
+.player-meta p {
+  color: var(--muted);
+  margin: 0;
+}
+
+.player-close {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  z-index: 2;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: none;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.7);
+  color: var(--text);
+  cursor: pointer;
+}
