@@ -1,0 +1,6 @@
+api/bin/
+api/obj/
+api/media/*
+!api/media/.gitkeep
+ui/node_modules/
+ui/dist/
