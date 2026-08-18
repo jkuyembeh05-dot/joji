@@ -1,34 +1,13 @@
 import { useState, useRef } from 'react';
 import { useReactToPrint } from 'react-to-print';
 import { Editor } from './components/Editor';
-import { ModernTemplate } from './templates/ModernTemplate';
-import { ProfessionalTemplate } from './templates/ProfessionalTemplate';
-import { MinimalTemplate } from './templates/MinimalTemplate';
-import { AdvancedTemplate } from './templates/AdvancedTemplate';
-import { TimelineTemplate } from './templates/TimelineTemplate';
-import { SkillsDashboardTemplate } from './templates/SkillsDashboardTemplate';
-import { PortfolioTemplate } from './templates/PortfolioTemplate';
-import { GradientCreativeTemplate } from './templates/GradientCreativeTemplate';
+import { TEMPLATES, getTemplateComponent } from './templates/registry';
 import { CVData, TemplateId } from './types';
+import { emptyCVData } from './lib/cvData';
 import { Download, Layout, ZoomIn, ZoomOut, RotateCcw, Eye, FileText, Menu, X as CloseIcon } from 'lucide-react';
 
-const initialData: CVData = {
-  personalInfo: {
-    fullName: '',
-    jobTitle: '',
-    email: '',
-    phone: '',
-    location: '',
-    website: '',
-    summary: '',
-  },
-  experiences: [],
-  educations: [],
-  skills: [],
-};
-
 function App() {
-  const [data, setData] = useState<CVData>(initialData);
+  const [data, setData] = useState<CVData>(emptyCVData);
   const [template, setTemplate] = useState<TemplateId>('advanced');
   const [zoom, setZoom] = useState(0.8);
   const [activeTab, setActiveTab] = useState<'edit' | 'preview'>('edit');
@@ -40,28 +19,7 @@ function App() {
     documentTitle: `${data.personalInfo.fullName || 'CV'}_Resume`,
   });
 
-  const renderTemplate = () => {
-    switch (template) {
-      case 'modern':
-        return <ModernTemplate data={data} />;
-      case 'professional':
-        return <ProfessionalTemplate data={data} />;
-      case 'minimal':
-        return <MinimalTemplate data={data} />;
-      case 'advanced':
-        return <AdvancedTemplate data={data} />;
-      case 'timeline':
-        return <TimelineTemplate data={data} />;
-      case 'dashboard':
-        return <SkillsDashboardTemplate data={data} />;
-      case 'portfolio':
-        return <PortfolioTemplate data={data} />;
-      case 'gradient':
-        return <GradientCreativeTemplate data={data} />;
-      default:
-        return <ModernTemplate data={data} />;
-    }
-  };
+  const SelectedTemplate = getTemplateComponent(template);
 
   return (
     <div className="min-h-screen bg-slate-100 flex flex-col font-sans">
@@ -95,19 +53,10 @@ function App() {
           <div className="absolute top-16 left-4 right-4 bg-white rounded-2xl p-4 shadow-2xl animate-in slide-in-from-top duration-200" onClick={e => e.stopPropagation()}>
             <h3 className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-3 px-1">Select Template</h3>
             <div className="grid grid-cols-2 gap-2">
-              {[
-                { id: 'modern', label: 'Modern' },
-                { id: 'professional', label: 'Professional' },
-                { id: 'minimal', label: 'Minimal' },
-                { id: 'advanced', label: 'Advanced' },
-                { id: 'timeline', label: 'Timeline' },
-                { id: 'dashboard', label: 'Dashboard' },
-                { id: 'portfolio', label: 'Portfolio' },
-                { id: 'gradient', label: 'Creative' }
-              ].map((t) => (
+              {TEMPLATES.map((t) => (
                 <button
                   key={t.id}
-                  onClick={() => { setTemplate(t.id as TemplateId); setIsMenuOpen(false); }}
+                  onClick={() => { setTemplate(t.id); setIsMenuOpen(false); }}
                   className={`px-4 py-3 rounded-xl text-sm font-bold transition-all ${
                     template === t.id
                       ? 'bg-blue-600 text-white shadow-lg shadow-blue-200'
@@ -136,19 +85,10 @@ function App() {
 
         <div className="flex items-center gap-6">
           <div className="flex bg-slate-100 p-1 rounded-xl border border-slate-200">
-            {[
-              { id: 'modern', label: 'Modern' },
-              { id: 'professional', label: 'Professional' },
-              { id: 'minimal', label: 'Minimal' },
-              { id: 'advanced', label: 'Advanced' },
-              { id: 'timeline', label: 'Timeline' },
-              { id: 'dashboard', label: 'Dashboard' },
-              { id: 'portfolio', label: 'Portfolio' },
-              { id: 'gradient', label: 'Creative' }
-            ].map((t) => (
+            {TEMPLATES.map((t) => (
               <button
                 key={t.id}
-                onClick={() => setTemplate(t.id as TemplateId)}
+                onClick={() => setTemplate(t.id)}
                 className={`px-4 py-1.5 rounded-lg text-sm font-bold transition-all duration-200 ${
                   template === t.id
                     ? 'bg-white text-blue-600 shadow-sm ring-1 ring-slate-200'
@@ -214,7 +154,7 @@ function App() {
           >
             <div className="w-[210mm] min-h-[297mm] bg-white shadow-[0_20px_50px_rgba(0,0,0,0.15)] rounded-sm overflow-hidden mb-12 flex-shrink-0">
               <div ref={componentRef} className="h-full">
-                {renderTemplate()}
+                <SelectedTemplate data={data} />
               </div>
             </div>
           </div>

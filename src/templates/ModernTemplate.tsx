@@ -1,10 +1,6 @@
 import React from 'react';
-import { CVData } from '../types';
-import { Mail, Phone, MapPin, Globe } from 'lucide-react';
-
-interface TemplateProps {
-  data: CVData;
-}
+import { TemplateProps } from '../types';
+import { formatDateRange, getContactItems } from '../lib/cvFormat';
 
 export const ModernTemplate: React.FC<TemplateProps> = ({ data }) => {
   return (
@@ -17,26 +13,11 @@ export const ModernTemplate: React.FC<TemplateProps> = ({ data }) => {
           {data.personalInfo.jobTitle || 'Job Title'}
         </p>
         <div className="flex flex-wrap gap-4 text-sm text-gray-600">
-          {data.personalInfo.email && (
-            <span className="flex items-center gap-1">
-              <Mail size={14} /> {data.personalInfo.email}
+          {getContactItems(data.personalInfo).map(({ key, value, icon: Icon }) => (
+            <span key={key} className="flex items-center gap-1">
+              <Icon size={14} /> {value}
             </span>
-          )}
-          {data.personalInfo.phone && (
-            <span className="flex items-center gap-1">
-              <Phone size={14} /> {data.personalInfo.phone}
-            </span>
-          )}
-          {data.personalInfo.location && (
-            <span className="flex items-center gap-1">
-              <MapPin size={14} /> {data.personalInfo.location}
-            </span>
-          )}
-          {data.personalInfo.website && (
-            <span className="flex items-center gap-1">
-              <Globe size={14} /> {data.personalInfo.website}
-            </span>
-          )}
+          ))}
         </div>
       </header>
 
@@ -61,7 +42,7 @@ export const ModernTemplate: React.FC<TemplateProps> = ({ data }) => {
                   <div className="flex justify-between items-start mb-1">
                     <h3 className="font-bold text-gray-900">{exp.position}</h3>
                     <span className="text-sm font-medium text-gray-500">
-                      {exp.startDate} - {exp.current ? 'Present' : exp.endDate}
+                      {formatDateRange(exp.startDate, exp.endDate, exp.current)}
                     </span>
                   </div>
                   <div className="text-blue-600 font-medium mb-2">{exp.company}</div>
@@ -85,7 +66,7 @@ export const ModernTemplate: React.FC<TemplateProps> = ({ data }) => {
                   <h3 className="font-bold text-gray-900 text-sm">{edu.degree}</h3>
                   <div className="text-blue-600 text-sm font-medium">{edu.school}</div>
                   <div className="text-xs text-gray-500 mt-1">
-                    {edu.startDate} - {edu.current ? 'Present' : edu.endDate}
+                    {formatDateRange(edu.startDate, edu.endDate, edu.current)}
                   </div>
                 </div>
               ))}

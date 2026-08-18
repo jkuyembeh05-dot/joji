@@ -43,4 +43,8 @@ export interface CVData {
   skills: Skill[];
 }
 
+export interface TemplateProps {
+  data: CVData;
+}
+
 export type TemplateId = 'modern' | 'professional' | 'minimal' | 'advanced' | 'timeline' | 'dashboard' | 'portfolio' | 'gradient';

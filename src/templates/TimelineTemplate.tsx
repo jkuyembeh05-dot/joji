@@ -1,10 +1,6 @@
 import React from 'react';
-import { CVData } from '../types';
-import { Mail, Phone, MapPin, Globe } from 'lucide-react';
-
-interface TemplateProps {
-  data: CVData;
-}
+import { TemplateProps } from '../types';
+import { formatDateRange, getContactItems } from '../lib/cvFormat';
 
 export const TimelineTemplate: React.FC<TemplateProps> = ({ data }) => {
   const { personalInfo, experiences, educations, skills } = data;
@@ -23,30 +19,12 @@ export const TimelineTemplate: React.FC<TemplateProps> = ({ data }) => {
           
           {/* Contact Info */}
           <div className="flex flex-wrap gap-6 text-sm text-slate-600">
-            {personalInfo.email && (
-              <span className="flex items-center gap-2">
-                <Mail size={16} className="text-blue-600" />
-                {personalInfo.email}
+            {getContactItems(personalInfo).map(({ key, value, icon: Icon }) => (
+              <span key={key} className="flex items-center gap-2">
+                <Icon size={16} className="text-blue-600" />
+                {value}
               </span>
-            )}
-            {personalInfo.phone && (
-              <span className="flex items-center gap-2">
-                <Phone size={16} className="text-blue-600" />
-                {personalInfo.phone}
-              </span>
-            )}
-            {personalInfo.location && (
-              <span className="flex items-center gap-2">
-                <MapPin size={16} className="text-blue-600" />
-                {personalInfo.location}
-              </span>
-            )}
-            {personalInfo.website && (
-              <span className="flex items-center gap-2">
-                <Globe size={16} className="text-blue-600" />
-                {personalInfo.website}
-              </span>
-            )}
+            ))}
           </div>
         </div>
       </header>
@@ -93,7 +71,7 @@ export const TimelineTemplate: React.FC<TemplateProps> = ({ data }) => {
                     <div className="flex justify-between items-start mb-2">
                       <h3 className="text-lg font-bold text-slate-900">{exp.position}</h3>
                       <span className="text-xs font-bold text-white bg-blue-600 px-3 py-1 rounded-full">
-                        {exp.startDate} — {exp.current ? 'Present' : exp.endDate}
+                        {formatDateRange(exp.startDate, exp.endDate, exp.current, { separator: '—' })}
                       </span>
                     </div>
                     <div className="text-blue-600 font-semibold mb-3">{exp.company}</div>
@@ -130,7 +108,7 @@ export const TimelineTemplate: React.FC<TemplateProps> = ({ data }) => {
                       <div className="flex justify-between items-start mb-2">
                         <h3 className="text-lg font-bold text-slate-900">{edu.degree}</h3>
                         <span className="text-xs font-bold text-white bg-emerald-600 px-3 py-1 rounded-full">
-                          {edu.startDate} — {edu.current ? 'Present' : edu.endDate}
+                          {formatDateRange(edu.startDate, edu.endDate, edu.current, { separator: '—' })}
                         </span>
                       </div>
                       <div className="text-emerald-600 font-semibold">{edu.school}</div>

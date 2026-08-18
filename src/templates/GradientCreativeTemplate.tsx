@@ -1,10 +1,7 @@
 import React from 'react';
-import { CVData } from '../types';
-import { Mail, Phone, MapPin, Globe, Heart, Zap, Award, Rocket } from 'lucide-react';
-
-interface TemplateProps {
-  data: CVData;
-}
+import { TemplateProps } from '../types';
+import { Heart, Zap, Award, Rocket } from 'lucide-react';
+import { formatDateRange, getContactItems, skillLevelWidth } from '../lib/cvFormat';
 
 export const GradientCreativeTemplate: React.FC<TemplateProps> = ({ data }) => {
   const { personalInfo, experiences, educations, skills } = data;
@@ -58,30 +55,15 @@ export const GradientCreativeTemplate: React.FC<TemplateProps> = ({ data }) => {
 
               {/* Contact Badges */}
               <div className="flex flex-wrap gap-3 justify-center lg:justify-start">
-                {personalInfo.email && (
-                  <div className="bg-white/20 backdrop-blur-sm px-5 py-2.5 rounded-full text-sm font-medium flex items-center gap-2 hover:bg-white/30 transition-colors">
-                    <Mail size={16} />
-                    {personalInfo.email}
+                {getContactItems(personalInfo).map(({ key, value, icon: Icon }) => (
+                  <div
+                    key={key}
+                    className="bg-white/20 backdrop-blur-sm px-5 py-2.5 rounded-full text-sm font-medium flex items-center gap-2 hover:bg-white/30 transition-colors"
+                  >
+                    <Icon size={16} />
+                    {value}
                   </div>
-                )}
-                {personalInfo.phone && (
-                  <div className="bg-white/20 backdrop-blur-sm px-5 py-2.5 rounded-full text-sm font-medium flex items-center gap-2 hover:bg-white/30 transition-colors">
-                    <Phone size={16} />
-                    {personalInfo.phone}
-                  </div>
-                )}
-                {personalInfo.location && (
-                  <div className="bg-white/20 backdrop-blur-sm px-5 py-2.5 rounded-full text-sm font-medium flex items-center gap-2 hover:bg-white/30 transition-colors">
-                    <MapPin size={16} />
-                    {personalInfo.location}
-                  </div>
-                )}
-                {personalInfo.website && (
-                  <div className="bg-white/20 backdrop-blur-sm px-5 py-2.5 rounded-full text-sm font-medium flex items-center gap-2 hover:bg-white/30 transition-colors">
-                    <Globe size={16} />
-                    {personalInfo.website}
-                  </div>
-                )}
+                ))}
               </div>
             </div>
           </div>
@@ -135,9 +117,7 @@ export const GradientCreativeTemplate: React.FC<TemplateProps> = ({ data }) => {
                     <div className="mt-3 h-1.5 bg-slate-100 rounded-full overflow-hidden">
                       <div 
                         className="h-full bg-gradient-to-r from-pink-500 to-purple-600 rounded-full"
-                        style={{
-                          width: skill.level === 'Expert' ? '100%' : skill.level === 'Intermediate' ? '65%' : '35%'
-                        }}
+                        style={{ width: skillLevelWidth(skill.level) }}
                       ></div>
                     </div>
                   </div>
@@ -170,7 +150,7 @@ export const GradientCreativeTemplate: React.FC<TemplateProps> = ({ data }) => {
                       <div className="text-lg text-slate-600 font-semibold mt-1">{exp.company}</div>
                     </div>
                     <span className="bg-gradient-to-r from-pink-500 to-purple-600 text-white px-4 py-2 rounded-full text-sm font-bold">
-                      {exp.startDate} — {exp.current ? 'Present' : exp.endDate}
+                      {formatDateRange(exp.startDate, exp.endDate, exp.current, { separator: '—' })}
                     </span>
                   </div>
                   <p className="text-slate-600 leading-relaxed whitespace-pre-line">
@@ -205,7 +185,7 @@ export const GradientCreativeTemplate: React.FC<TemplateProps> = ({ data }) => {
                       <h3 className="text-xl font-bold text-slate-800 mb-2">{edu.degree}</h3>
                       <p className="text-cyan-600 font-semibold text-lg">{edu.school}</p>
                       <div className="mt-3 inline-flex items-center gap-2 bg-white px-3 py-1 rounded-full text-sm text-slate-600">
-                        <span>{edu.startDate} — {edu.current ? 'Present' : edu.endDate}</span>
+                        <span>{formatDateRange(edu.startDate, edu.endDate, edu.current, { separator: '—' })}</span>
                       </div>
                     </div>
                   </div>
