@@ -1,10 +1,7 @@
 import React from 'react';
-import { CVData } from '../types';
-import { Mail, Phone, MapPin, Globe, Github, Linkedin, ExternalLink, Camera, Code, Palette, Database } from 'lucide-react';
-
-interface TemplateProps {
-  data: CVData;
-}
+import { TemplateProps } from '../types';
+import { Globe, Github, Linkedin, ExternalLink, Camera, Code, Palette, Database } from 'lucide-react';
+import { formatDateRange, getContactItems } from '../lib/cvFormat';
 
 export const PortfolioTemplate: React.FC<TemplateProps> = ({ data }) => {
   const { personalInfo, experiences, educations, skills } = data;
@@ -62,30 +59,30 @@ export const PortfolioTemplate: React.FC<TemplateProps> = ({ data }) => {
               
               {/* Contact Icons */}
               <div className="flex flex-wrap gap-4 justify-center lg:justify-start">
-                {personalInfo.email && (
-                  <a href={`mailto:${personalInfo.email}`} className="flex items-center gap-2 bg-white/10 px-4 py-2 rounded-full hover:bg-white/20 transition-colors">
-                    <Mail size={16} />
-                    <span className="text-sm">{personalInfo.email}</span>
-                  </a>
-                )}
-                {personalInfo.phone && (
-                  <div className="flex items-center gap-2 bg-white/10 px-4 py-2 rounded-full">
-                    <Phone size={16} />
-                    <span className="text-sm">{personalInfo.phone}</span>
-                  </div>
-                )}
-                {personalInfo.location && (
-                  <div className="flex items-center gap-2 bg-white/10 px-4 py-2 rounded-full">
-                    <MapPin size={16} />
-                    <span className="text-sm">{personalInfo.location}</span>
-                  </div>
-                )}
-                {personalInfo.website && (
-                  <a href={personalInfo.website} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 bg-white/10 px-4 py-2 rounded-full hover:bg-white/20 transition-colors">
-                    <Globe size={16} />
-                    <span className="text-sm">Portfolio</span>
-                  </a>
-                )}
+                {getContactItems(personalInfo).map(({ key, value, icon: Icon, href }) => {
+                  const label = key === 'website' ? 'Portfolio' : value;
+                  const content = (
+                    <>
+                      <Icon size={16} />
+                      <span className="text-sm">{label}</span>
+                    </>
+                  );
+                  return href ? (
+                    <a
+                      key={key}
+                      href={href}
+                      target={key === 'website' ? '_blank' : undefined}
+                      rel={key === 'website' ? 'noopener noreferrer' : undefined}
+                      className="flex items-center gap-2 bg-white/10 px-4 py-2 rounded-full hover:bg-white/20 transition-colors"
+                    >
+                      {content}
+                    </a>
+                  ) : (
+                    <div key={key} className="flex items-center gap-2 bg-white/10 px-4 py-2 rounded-full">
+                      {content}
+                    </div>
+                  );
+                })}
               </div>
             </div>
 
@@ -147,7 +144,7 @@ export const PortfolioTemplate: React.FC<TemplateProps> = ({ data }) => {
                       <div className="text-violet-600 font-semibold text-lg">{exp.company}</div>
                     </div>
                     <span className="bg-violet-100 text-violet-700 px-4 py-2 rounded-full text-sm font-bold">
-                      {exp.startDate} — {exp.current ? 'Present' : exp.endDate}
+                      {formatDateRange(exp.startDate, exp.endDate, exp.current, { separator: '—' })}
                     </span>
                   </div>
                   <p className="text-slate-600 leading-relaxed whitespace-pre-line">
@@ -174,7 +171,7 @@ export const PortfolioTemplate: React.FC<TemplateProps> = ({ data }) => {
                       <h3 className="font-bold text-slate-900 text-lg mb-1">{edu.degree}</h3>
                       <p className="text-violet-600 font-semibold">{edu.school}</p>
                       <p className="text-sm text-slate-500 mt-2">
-                        {edu.startDate} — {edu.current ? 'Present' : edu.endDate}
+                        {formatDateRange(edu.startDate, edu.endDate, edu.current, { separator: '—' })}
                       </p>
                     </div>
                   </div>

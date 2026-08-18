@@ -1,22 +1,10 @@
 import React from 'react';
-import { CVData } from '../types';
-import { Mail, Phone, MapPin, Globe, Star, TrendingUp, Award } from 'lucide-react';
-
-interface TemplateProps {
-  data: CVData;
-}
+import { TemplateProps } from '../types';
+import { Star, TrendingUp, Award } from 'lucide-react';
+import { formatDateRange, getContactItems, skillLevelScore } from '../lib/cvFormat';
 
 export const SkillsDashboardTemplate: React.FC<TemplateProps> = ({ data }) => {
   const { personalInfo, experiences, educations, skills } = data;
-
-  const getSkillPercentage = (level: string) => {
-    switch (level) {
-      case 'Expert': return 95;
-      case 'Intermediate': return 70;
-      case 'Beginner': return 40;
-      default: return 50;
-    }
-  };
 
   return (
     <div className="bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-white min-h-full font-sans">
@@ -51,30 +39,12 @@ export const SkillsDashboardTemplate: React.FC<TemplateProps> = ({ data }) => {
 
         {/* Contact Grid */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          {personalInfo.email && (
-            <div className="bg-slate-700/30 p-3 rounded-lg flex items-center gap-2">
-              <Mail size={18} className="text-blue-400" />
-              <span className="text-sm text-slate-300 truncate">{personalInfo.email}</span>
+          {getContactItems(personalInfo).map(({ key, value, icon: Icon }) => (
+            <div key={key} className="bg-slate-700/30 p-3 rounded-lg flex items-center gap-2">
+              <Icon size={18} className="text-blue-400" />
+              <span className="text-sm text-slate-300 truncate">{value}</span>
             </div>
-          )}
-          {personalInfo.phone && (
-            <div className="bg-slate-700/30 p-3 rounded-lg flex items-center gap-2">
-              <Phone size={18} className="text-blue-400" />
-              <span className="text-sm text-slate-300">{personalInfo.phone}</span>
-            </div>
-          )}
-          {personalInfo.location && (
-            <div className="bg-slate-700/30 p-3 rounded-lg flex items-center gap-2">
-              <MapPin size={18} className="text-blue-400" />
-              <span className="text-sm text-slate-300">{personalInfo.location}</span>
-            </div>
-          )}
-          {personalInfo.website && (
-            <div className="bg-slate-700/30 p-3 rounded-lg flex items-center gap-2">
-              <Globe size={18} className="text-blue-400" />
-              <span className="text-sm text-slate-300 truncate">{personalInfo.website}</span>
-            </div>
-          )}
+          ))}
         </div>
       </header>
 
@@ -92,12 +62,12 @@ export const SkillsDashboardTemplate: React.FC<TemplateProps> = ({ data }) => {
                 <div key={skill.id}>
                   <div className="flex justify-between text-sm mb-2">
                     <span className="font-semibold text-slate-200">{skill.name}</span>
-                    <span className="text-blue-400 font-bold">{getSkillPercentage(skill.level)}%</span>
+                    <span className="text-blue-400 font-bold">{skillLevelScore(skill.level)}%</span>
                   </div>
                   <div className="h-2 bg-slate-700 rounded-full overflow-hidden">
                     <div 
                       className="h-full bg-gradient-to-r from-blue-600 to-cyan-400 rounded-full transition-all duration-500"
-                      style={{ width: `${getSkillPercentage(skill.level)}%` }}
+                      style={{ width: `${skillLevelScore(skill.level)}%` }}
                     ></div>
                   </div>
                 </div>
@@ -118,7 +88,7 @@ export const SkillsDashboardTemplate: React.FC<TemplateProps> = ({ data }) => {
                     <h3 className="font-bold text-slate-200">{edu.degree}</h3>
                     <p className="text-sm text-emerald-400">{edu.school}</p>
                     <p className="text-xs text-slate-500 mt-1">
-                      {edu.startDate} — {edu.current ? 'Present' : edu.endDate}
+                      {formatDateRange(edu.startDate, edu.endDate, edu.current, { separator: '—' })}
                     </p>
                   </div>
                 ))}
@@ -156,7 +126,7 @@ export const SkillsDashboardTemplate: React.FC<TemplateProps> = ({ data }) => {
                     <h3 className="font-bold text-slate-200 text-lg">{exp.position}</h3>
                     <div className="text-blue-400 font-semibold">{exp.company}</div>
                     <div className="text-xs text-slate-500 mt-1">
-                      {exp.startDate} — {exp.current ? 'Present' : exp.endDate}
+                      {formatDateRange(exp.startDate, exp.endDate, exp.current, { separator: '—' })}
                     </div>
                   </div>
                   <p className="text-sm text-slate-400 leading-relaxed whitespace-pre-line">

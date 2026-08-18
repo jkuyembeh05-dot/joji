@@ -1,10 +1,7 @@
 import React from 'react';
-import { CVData } from '../types';
-import { Mail, Phone, MapPin, Globe, Briefcase, User } from 'lucide-react';
-
-interface TemplateProps {
-  data: CVData;
-}
+import { TemplateProps } from '../types';
+import { Briefcase, User } from 'lucide-react';
+import { formatDateRange, getContactItems, skillLevelWidth } from '../lib/cvFormat';
 
 export const AdvancedTemplate: React.FC<TemplateProps> = ({ data }) => {
   const { personalInfo, experiences, educations, skills } = data;
@@ -45,29 +42,13 @@ export const AdvancedTemplate: React.FC<TemplateProps> = ({ data }) => {
               Contact
             </h2>
             <div className="flex flex-col gap-3 text-sm">
-              {personalInfo.phone && (
-                <div className="flex items-center gap-3">
-                  <div className="bg-slate-200 p-1.5 rounded-full text-slate-600"><Phone size={14} /></div>
-                  <span className="font-medium">{personalInfo.phone}</span>
-                </div>
-              )}
-              {personalInfo.email && (
-                <div className="flex items-center gap-3">
-                  <div className="bg-slate-200 p-1.5 rounded-full text-slate-600"><Mail size={14} /></div>
-                  <span className="font-medium truncate">{personalInfo.email}</span>
-                </div>
-              )}
-              {personalInfo.location && (
-                <div className="flex items-center gap-3">
-                  <div className="bg-slate-200 p-1.5 rounded-full text-slate-600"><MapPin size={14} /></div>
-                  <span className="font-medium">{personalInfo.location}</span>
-                </div>
-              )}
-              {personalInfo.website && (
-                <div className="flex items-center gap-3">
-                  <div className="bg-slate-200 p-1.5 rounded-full text-slate-600"><Globe size={14} /></div>
-                  <span className="font-medium truncate">{personalInfo.website}</span>
-                </div>
+              {getContactItems(personalInfo, ['phone', 'email', 'location', 'website']).map(
+                ({ key, value, icon: Icon }) => (
+                  <div key={key} className="flex items-center gap-3">
+                    <div className="bg-slate-200 p-1.5 rounded-full text-slate-600"><Icon size={14} /></div>
+                    <span className="font-medium truncate">{value}</span>
+                  </div>
+                )
               )}
             </div>
           </section>
@@ -83,7 +64,7 @@ export const AdvancedTemplate: React.FC<TemplateProps> = ({ data }) => {
                   <div className="font-bold text-slate-800 text-sm leading-tight">{edu.degree}</div>
                   <div className="text-blue-600 text-xs font-bold mt-1 uppercase tracking-wider">{edu.school}</div>
                   <div className="text-slate-500 text-[10px] mt-1 font-bold">
-                    {edu.startDate} — {edu.current ? 'PRESENT' : edu.endDate}
+                    {formatDateRange(edu.startDate, edu.endDate, edu.current, { separator: '—', presentLabel: 'PRESENT' })}
                   </div>
                 </div>
               ))}
@@ -105,9 +86,7 @@ export const AdvancedTemplate: React.FC<TemplateProps> = ({ data }) => {
                   <div className="h-1.5 w-full bg-slate-200 rounded-full overflow-hidden">
                     <div 
                       className="h-full bg-slate-800 transition-all duration-500" 
-                      style={{ 
-                        width: skill.level === 'Expert' ? '100%' : skill.level === 'Intermediate' ? '65%' : '35%' 
-                      }}
+                      style={{ width: skillLevelWidth(skill.level) }}
                     />
                   </div>
                 </div>
@@ -142,7 +121,7 @@ export const AdvancedTemplate: React.FC<TemplateProps> = ({ data }) => {
                     <div className="flex justify-between items-start">
                       <h3 className="font-black text-slate-800 uppercase tracking-tight">{exp.position}</h3>
                       <span className="text-[10px] font-black text-slate-400 bg-slate-50 px-2 py-1 rounded-full ring-1 ring-slate-200">
-                        {exp.startDate} — {exp.current ? 'PRESENT' : exp.endDate}
+                        {formatDateRange(exp.startDate, exp.endDate, exp.current, { separator: '—', presentLabel: 'PRESENT' })}
                       </span>
                     </div>
                     <div className="text-blue-600 font-bold text-xs uppercase tracking-wider mb-3">{exp.company}</div>

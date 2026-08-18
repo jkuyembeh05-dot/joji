@@ -1,6 +1,16 @@
 import React, { useRef } from 'react';
 import { CVData, Experience, Education, Skill } from '../types';
-import { Plus, Trash2, Upload, X, User, Briefcase, GraduationCap, Award } from 'lucide-react';
+import { Trash2, Upload, X, User, Briefcase, GraduationCap, Award } from 'lucide-react';
+import { EmptyState, Field, Input, SectionHeader, TextArea } from './ui';
+import {
+  createEducation,
+  createExperience,
+  createSkill,
+  withItemAdded,
+  withItemRemoved,
+  withItemUpdated,
+  withPersonalInfo,
+} from '../lib/cvData';
 
 interface EditorProps {
   data: CVData;
@@ -12,10 +22,7 @@ export const Editor: React.FC<EditorProps> = ({ data, onChange }) => {
 
   const handlePersonalInfoChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
-    onChange({
-      ...data,
-      personalInfo: { ...data.personalInfo, [name]: value },
-    });
+    onChange(withPersonalInfo(data, { [name]: value }));
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -23,137 +30,54 @@ export const Editor: React.FC<EditorProps> = ({ data, onChange }) => {
     if (file) {
       const reader = new FileReader();
       reader.onloadend = () => {
-        onChange({
-          ...data,
-          personalInfo: { ...data.personalInfo, profilePicture: reader.result as string },
-        });
+        onChange(withPersonalInfo(data, { profilePicture: reader.result as string }));
       };
       reader.readAsDataURL(file);
     }
   };
 
   const removeProfilePicture = () => {
-    onChange({
-      ...data,
-      personalInfo: { ...data.personalInfo, profilePicture: undefined },
-    });
+    onChange(withPersonalInfo(data, { profilePicture: undefined }));
     if (fileInputRef.current) {
       fileInputRef.current.value = '';
     }
   };
 
   const addExperience = () => {
-    const newExp: Experience = {
-      id: crypto.randomUUID(),
-      company: '',
-      position: '',
-      location: '',
-      startDate: '',
-      endDate: '',
-      current: false,
-      description: '',
-    };
-    onChange({ ...data, experiences: [...data.experiences, newExp] });
+    onChange({ ...data, experiences: withItemAdded(data.experiences, createExperience()) });
   };
 
-  const updateExperience = (id: string, field: keyof Experience, value: any) => {
-    onChange({
-      ...data,
-      experiences: data.experiences.map((exp) =>
-        exp.id === id ? { ...exp, [field]: value } : exp
-      ),
-    });
+  const updateExperience = (id: string, patch: Partial<Experience>) => {
+    onChange({ ...data, experiences: withItemUpdated(data.experiences, id, patch) });
   };
 
   const removeExperience = (id: string) => {
-    onChange({
-      ...data,
-      experiences: data.experiences.filter((exp) => exp.id !== id),
-    });
+    onChange({ ...data, experiences: withItemRemoved(data.experiences, id) });
   };
 
   const addEducation = () => {
-    const newEdu: Education = {
-      id: crypto.randomUUID(),
-      school: '',
-      degree: '',
-      location: '',
-      startDate: '',
-      endDate: '',
-      current: false,
-    };
-    onChange({ ...data, educations: [...data.educations, newEdu] });
+    onChange({ ...data, educations: withItemAdded(data.educations, createEducation()) });
   };
 
-  const updateEducation = (id: string, field: keyof Education, value: any) => {
-    onChange({
-      ...data,
-      educations: data.educations.map((edu) =>
-        edu.id === id ? { ...edu, [field]: value } : edu
-      ),
-    });
+  const updateEducation = (id: string, patch: Partial<Education>) => {
+    onChange({ ...data, educations: withItemUpdated(data.educations, id, patch) });
   };
 
   const removeEducation = (id: string) => {
-    onChange({
-      ...data,
-      educations: data.educations.filter((edu) => edu.id !== id),
-    });
+    onChange({ ...data, educations: withItemRemoved(data.educations, id) });
   };
 
   const addSkill = () => {
-    const newSkill: Skill = { id: crypto.randomUUID(), name: '', level: 'Intermediate' };
-    onChange({ ...data, skills: [...data.skills, newSkill] });
+    onChange({ ...data, skills: withItemAdded(data.skills, createSkill()) });
   };
 
-  const updateSkill = (id: string, field: keyof Skill, value: string) => {
-    onChange({
-      ...data,
-      skills: data.skills.map((skill) =>
-        skill.id === id ? { ...skill, [field]: value } : skill
-      ),
-    });
+  const updateSkill = (id: string, patch: Partial<Skill>) => {
+    onChange({ ...data, skills: withItemUpdated(data.skills, id, patch) });
   };
 
   const removeSkill = (id: string) => {
-    onChange({
-      ...data,
-      skills: data.skills.filter((skill) => skill.id !== id),
-    });
+    onChange({ ...data, skills: withItemRemoved(data.skills, id) });
   };
-
-  const Input = (props: React.InputHTMLAttributes<HTMLInputElement>) => (
-    <input
-      {...props}
-      className={`w-full p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-sm font-medium text-slate-700 placeholder:text-slate-400 focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all ${props.className}`}
-    />
-  );
-
-  const TextArea = (props: React.TextareaHTMLAttributes<HTMLTextAreaElement>) => (
-    <textarea
-      {...props}
-      className={`w-full p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-sm font-medium text-slate-700 placeholder:text-slate-400 focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all min-h-[100px] ${props.className}`}
-    />
-  );
-
-  const SectionHeader = ({ icon: Icon, title, onAdd }: { icon: any, title: string, onAdd?: () => void }) => (
-    <div className="flex justify-between items-center mb-6">
-      <div className="flex items-center gap-3">
-        <div className="bg-blue-50 p-2 rounded-lg text-blue-600">
-          <Icon size={20} />
-        </div>
-        <h2 className="text-lg font-bold text-slate-800">{title}</h2>
-      </div>
-      {onAdd && (
-        <button
-          onClick={onAdd}
-          className="flex items-center gap-1.5 text-xs font-bold text-blue-600 hover:bg-blue-50 px-3 py-1.5 rounded-lg transition-colors"
-        >
-          <Plus size={16} /> Add New
-        </button>
-      )}
-    </div>
-  );
 
   return (
     <div className="flex flex-col gap-8 lg:gap-12 pb-12">
@@ -201,28 +125,25 @@ export const Editor: React.FC<EditorProps> = ({ data, onChange }) => {
             </div>
           </div>
 
-          <div className="col-span-1 md:col-span-2">
-            <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5 ml-1">Full Name</label>
+          <Field label="Full Name" className="col-span-1 md:col-span-2" labelClassName="mb-1.5">
             <Input
               name="fullName"
               placeholder="e.g. John Doe"
               value={data.personalInfo.fullName}
               onChange={handlePersonalInfoChange}
             />
-          </div>
+          </Field>
 
-          <div className="col-span-1 md:col-span-2">
-            <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5 ml-1">Job Title</label>
+          <Field label="Job Title" className="col-span-1 md:col-span-2" labelClassName="mb-1.5">
             <Input
               name="jobTitle"
               placeholder="e.g. Senior Software Engineer"
               value={data.personalInfo.jobTitle}
               onChange={handlePersonalInfoChange}
             />
-          </div>
+          </Field>
 
-          <div>
-            <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5 ml-1">Email</label>
+          <Field label="Email" labelClassName="mb-1.5">
             <Input
               type="email"
               name="email"
@@ -230,47 +151,47 @@ export const Editor: React.FC<EditorProps> = ({ data, onChange }) => {
               value={data.personalInfo.email}
               onChange={handlePersonalInfoChange}
             />
-          </div>
+          </Field>
 
-          <div>
-            <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5 ml-1">Phone</label>
+          <Field label="Phone" labelClassName="mb-1.5">
             <Input
               name="phone"
               placeholder="+1 234 567 890"
               value={data.personalInfo.phone}
               onChange={handlePersonalInfoChange}
             />
-          </div>
+          </Field>
 
-          <div>
-            <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5 ml-1">Location</label>
+          <Field label="Location" labelClassName="mb-1.5">
             <Input
               name="location"
               placeholder="New York, USA"
               value={data.personalInfo.location}
               onChange={handlePersonalInfoChange}
             />
-          </div>
+          </Field>
 
-          <div>
-            <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5 ml-1">Website</label>
+          <Field label="Website" labelClassName="mb-1.5">
             <Input
               name="website"
               placeholder="portfolio.com"
               value={data.personalInfo.website}
               onChange={handlePersonalInfoChange}
             />
-          </div>
+          </Field>
 
-          <div className="col-span-1 md:col-span-2">
-            <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5 ml-1">Professional Summary</label>
+          <Field
+            label="Professional Summary"
+            className="col-span-1 md:col-span-2"
+            labelClassName="mb-1.5"
+          >
             <TextArea
               name="summary"
               placeholder="Write a brief overview of your professional background and key achievements..."
               value={data.personalInfo.summary}
               onChange={handlePersonalInfoChange}
             />
-          </div>
+          </Field>
         </div>
       </section>
 
@@ -286,66 +207,58 @@ export const Editor: React.FC<EditorProps> = ({ data, onChange }) => {
                 <Trash2 size={18} />
               </button>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pr-8">
-                <div className="col-span-1 md:col-span-2">
-                  <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1 ml-1">Company</label>
+                <Field label="Company" className="col-span-1 md:col-span-2">
                   <Input
                     placeholder="Company Name"
                     value={exp.company}
-                    onChange={(e) => updateExperience(exp.id, 'company', e.target.value)}
+                    onChange={(e) => updateExperience(exp.id, { company: e.target.value })}
                   />
-                </div>
-                <div>
-                  <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1 ml-1">Position</label>
+                </Field>
+                <Field label="Position">
                   <Input
                     placeholder="e.g. UI Designer"
                     value={exp.position}
-                    onChange={(e) => updateExperience(exp.id, 'position', e.target.value)}
+                    onChange={(e) => updateExperience(exp.id, { position: e.target.value })}
                   />
-                </div>
+                </Field>
                 <div className="flex gap-2">
-                  <div className="flex-1">
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1 ml-1">Start</label>
+                  <Field label="Start" className="flex-1">
                     <Input
                       placeholder="MM/YY"
                       value={exp.startDate}
-                      onChange={(e) => updateExperience(exp.id, 'startDate', e.target.value)}
+                      onChange={(e) => updateExperience(exp.id, { startDate: e.target.value })}
                     />
-                  </div>
-                  <div className="flex-1">
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1 ml-1">End</label>
+                  </Field>
+                  <Field label="End" className="flex-1">
                     <Input
                       placeholder="MM/YY"
                       value={exp.endDate}
                       disabled={exp.current}
-                      onChange={(e) => updateExperience(exp.id, 'endDate', e.target.value)}
+                      onChange={(e) => updateExperience(exp.id, { endDate: e.target.value })}
                     />
-                  </div>
+                  </Field>
                 </div>
                 <label className="flex items-center gap-2 col-span-2 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={exp.current}
-                    onChange={(e) => updateExperience(exp.id, 'current', e.target.checked)}
+                    onChange={(e) => updateExperience(exp.id, { current: e.target.checked })}
                     className="rounded border-slate-300 text-blue-600 focus:ring-blue-500"
                   />
                   <span className="text-xs font-bold text-slate-600">I currently work here</span>
                 </label>
-                <div className="col-span-2">
-                  <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1 ml-1">Description</label>
+                <Field label="Description" className="col-span-2">
                   <TextArea
                     placeholder="Key responsibilities and achievements..."
                     value={exp.description}
-                    onChange={(e) => updateExperience(exp.id, 'description', e.target.value)}
+                    onChange={(e) => updateExperience(exp.id, { description: e.target.value })}
                   />
-                </div>
+                </Field>
               </div>
             </div>
           ))}
           {data.experiences.length === 0 && (
-            <div className="py-12 border-2 border-dashed border-slate-200 rounded-2xl flex flex-col items-center justify-center text-slate-400 bg-slate-50/50">
-              <Briefcase size={32} className="mb-3 opacity-20" />
-              <p className="text-sm font-bold">No experience added yet</p>
-            </div>
+            <EmptyState icon={Briefcase} message="No experience added yet" />
           )}
         </div>
       </section>
@@ -362,46 +275,42 @@ export const Editor: React.FC<EditorProps> = ({ data, onChange }) => {
                 <Trash2 size={18} />
               </button>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pr-8">
-                <div className="col-span-1 md:col-span-2">
-                  <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1 ml-1">School / University</label>
+                <Field label="School / University" className="col-span-1 md:col-span-2">
                   <Input
                     placeholder="University Name"
                     value={edu.school}
-                    onChange={(e) => updateEducation(edu.id, 'school', e.target.value)}
+                    onChange={(e) => updateEducation(edu.id, { school: e.target.value })}
                   />
-                </div>
-                <div className="col-span-1 md:col-span-2">
-                  <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1 ml-1">Degree</label>
+                </Field>
+                <Field label="Degree" className="col-span-1 md:col-span-2">
                   <Input
                     placeholder="e.g. Bachelor of Design"
                     value={edu.degree}
-                    onChange={(e) => updateEducation(edu.id, 'degree', e.target.value)}
+                    onChange={(e) => updateEducation(edu.id, { degree: e.target.value })}
                   />
-                </div>
+                </Field>
                 <div className="flex gap-2">
-                  <div className="flex-1">
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1 ml-1">Start</label>
+                  <Field label="Start" className="flex-1">
                     <Input
                       placeholder="YYYY"
                       value={edu.startDate}
-                      onChange={(e) => updateEducation(edu.id, 'startDate', e.target.value)}
+                      onChange={(e) => updateEducation(edu.id, { startDate: e.target.value })}
                     />
-                  </div>
-                  <div className="flex-1">
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1 ml-1">End</label>
+                  </Field>
+                  <Field label="End" className="flex-1">
                     <Input
                       placeholder="YYYY"
                       value={edu.endDate}
                       disabled={edu.current}
-                      onChange={(e) => updateEducation(edu.id, 'endDate', e.target.value)}
+                      onChange={(e) => updateEducation(edu.id, { endDate: e.target.value })}
                     />
-                  </div>
+                  </Field>
                 </div>
                 <label className="flex items-center gap-2 col-span-2 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={edu.current}
-                    onChange={(e) => updateEducation(edu.id, 'current', e.target.checked)}
+                    onChange={(e) => updateEducation(edu.id, { current: e.target.checked })}
                     className="rounded border-slate-300 text-blue-600 focus:ring-blue-500"
                   />
                   <span className="text-xs font-bold text-slate-600">Currently studying</span>
@@ -410,10 +319,7 @@ export const Editor: React.FC<EditorProps> = ({ data, onChange }) => {
             </div>
           ))}
           {data.educations.length === 0 && (
-            <div className="py-12 border-2 border-dashed border-slate-200 rounded-2xl flex flex-col items-center justify-center text-slate-400 bg-slate-50/50">
-              <GraduationCap size={32} className="mb-3 opacity-20" />
-              <p className="text-sm font-bold">No education added yet</p>
-            </div>
+            <EmptyState icon={GraduationCap} message="No education added yet" />
           )}
         </div>
       </section>
@@ -423,26 +329,24 @@ export const Editor: React.FC<EditorProps> = ({ data, onChange }) => {
         <div className="grid grid-cols-1 gap-4">
           {data.skills.map((skill) => (
             <div key={skill.id} className="flex gap-3 items-end p-4 bg-slate-50 rounded-xl border border-slate-200">
-              <div className="flex-1">
-                <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1 ml-1">Skill Name</label>
+              <Field label="Skill Name" className="flex-1">
                 <Input
                   placeholder="e.g. React.js"
                   value={skill.name}
-                  onChange={(e) => updateSkill(skill.id, 'name', e.target.value)}
+                  onChange={(e) => updateSkill(skill.id, { name: e.target.value })}
                 />
-              </div>
-              <div className="w-32">
-                <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1 ml-1">Level</label>
+              </Field>
+              <Field label="Level" className="w-32">
                 <select
                   value={skill.level}
-                  onChange={(e) => updateSkill(skill.id, 'level', e.target.value)}
+                  onChange={(e) => updateSkill(skill.id, { level: e.target.value })}
                   className="w-full p-2.5 bg-white border border-slate-200 rounded-lg text-sm font-bold text-slate-700 outline-none focus:ring-2 focus:ring-blue-500 transition-all appearance-none cursor-pointer"
                 >
                   <option>Beginner</option>
                   <option>Intermediate</option>
                   <option>Expert</option>
                 </select>
-              </div>
+              </Field>
               <button
                 onClick={() => removeSkill(skill.id)}
                 className="p-2.5 text-slate-300 hover:text-red-500 transition-colors"
@@ -452,9 +356,7 @@ export const Editor: React.FC<EditorProps> = ({ data, onChange }) => {
             </div>
           ))}
           {data.skills.length === 0 && (
-            <div className="py-8 border-2 border-dashed border-slate-200 rounded-2xl flex flex-col items-center justify-center text-slate-400 bg-slate-50/50">
-              <p className="text-sm font-bold">Add your key skills</p>
-            </div>
+            <EmptyState message="Add your key skills" className="py-8" />
           )}
         </div>
       </section>

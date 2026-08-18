@@ -1,9 +1,6 @@
 import React from 'react';
-import { CVData } from '../types';
-
-interface TemplateProps {
-  data: CVData;
-}
+import { TemplateProps } from '../types';
+import { formatDateRange, getContactItems, skillLevelWidth } from '../lib/cvFormat';
 
 export const ProfessionalTemplate: React.FC<TemplateProps> = ({ data }) => {
   return (
@@ -21,10 +18,9 @@ export const ProfessionalTemplate: React.FC<TemplateProps> = ({ data }) => {
             Contact
           </h2>
           <div className="flex flex-col gap-2 text-xs text-slate-300">
-            {data.personalInfo.email && <div>{data.personalInfo.email}</div>}
-            {data.personalInfo.phone && <div>{data.personalInfo.phone}</div>}
-            {data.personalInfo.location && <div>{data.personalInfo.location}</div>}
-            {data.personalInfo.website && <div>{data.personalInfo.website}</div>}
+            {getContactItems(data.personalInfo).map(({ key, value }) => (
+              <div key={key}>{value}</div>
+            ))}
           </div>
         </section>
 
@@ -38,7 +34,7 @@ export const ProfessionalTemplate: React.FC<TemplateProps> = ({ data }) => {
                 <div className="font-bold text-sm">{edu.degree}</div>
                 <div className="text-slate-300 text-xs mt-0.5">{edu.school}</div>
                 <div className="text-slate-400 text-[10px] mt-1">
-                  {edu.startDate} - {edu.current ? 'Present' : edu.endDate}
+                  {formatDateRange(edu.startDate, edu.endDate, edu.current)}
                 </div>
               </div>
             ))}
@@ -56,17 +52,7 @@ export const ProfessionalTemplate: React.FC<TemplateProps> = ({ data }) => {
                   <span>{skill.name}</span>
                 </div>
                 <div className="w-full bg-slate-700 h-1 rounded-full overflow-hidden">
-                  <div
-                    className="bg-blue-400 h-full"
-                    style={{
-                      width:
-                        skill.level === 'Expert'
-                          ? '100%'
-                          : skill.level === 'Intermediate'
-                          ? '65%'
-                          : '35%',
-                    }}
-                  />
+                  <div className="bg-blue-400 h-full" style={{ width: skillLevelWidth(skill.level) }} />
                 </div>
               </div>
             ))}
@@ -94,7 +80,7 @@ export const ProfessionalTemplate: React.FC<TemplateProps> = ({ data }) => {
                 <div className="flex justify-between items-start mb-1">
                   <h3 className="font-bold text-gray-900">{exp.position}</h3>
                   <span className="text-xs font-bold text-gray-500 italic">
-                    {exp.startDate} - {exp.current ? 'Present' : exp.endDate}
+                    {formatDateRange(exp.startDate, exp.endDate, exp.current)}
                   </span>
                 </div>
                 <div className="text-sm font-semibold text-gray-700 mb-2 italic">
