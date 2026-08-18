@@ -1,6 +1,9 @@
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import { CVData, Experience, Education, Skill } from '../types';
 import { Plus, Trash2, Upload, X, User, Briefcase, GraduationCap, Award } from 'lucide-react';
+
+const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 
 interface EditorProps {
   data: CVData;
@@ -9,6 +12,7 @@ interface EditorProps {
 
 export const Editor: React.FC<EditorProps> = ({ data, onChange }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [photoError, setPhotoError] = useState<string | null>(null);
 
   const handlePersonalInfoChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
@@ -20,16 +24,33 @@ export const Editor: React.FC<EditorProps> = ({ data, onChange }) => {
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        onChange({
-          ...data,
-          personalInfo: { ...data.personalInfo, profilePicture: reader.result as string },
-        });
-      };
-      reader.readAsDataURL(file);
+    if (!file) return;
+
+    if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+      setPhotoError('Please choose a JPEG, PNG, WebP or GIF image.');
+      e.target.value = '';
+      return;
     }
+    if (file.size > MAX_IMAGE_BYTES) {
+      setPhotoError('Image is too large. Maximum size is 5 MB.');
+      e.target.value = '';
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      const result = typeof reader.result === 'string' ? reader.result : '';
+      if (!ALLOWED_IMAGE_TYPES.some((type) => result.startsWith(`data:${type};base64,`))) {
+        setPhotoError('That file could not be read as an image.');
+        return;
+      }
+      setPhotoError(null);
+      onChange({
+        ...data,
+        personalInfo: { ...data.personalInfo, profilePicture: result },
+      });
+    };
+    reader.readAsDataURL(file);
   };
 
   const removeProfilePicture = () => {
@@ -37,6 +58,7 @@ export const Editor: React.FC<EditorProps> = ({ data, onChange }) => {
       ...data,
       personalInfo: { ...data.personalInfo, profilePicture: undefined },
     });
+    setPhotoError(null);
     if (fileInputRef.current) {
       fileInputRef.current.value = '';
     }
@@ -191,13 +213,16 @@ export const Editor: React.FC<EditorProps> = ({ data, onChange }) => {
                 type="file"
                 ref={fileInputRef}
                 onChange={handleFileChange}
-                accept="image/*"
+                accept={ALLOWED_IMAGE_TYPES.join(',')}
                 className="hidden"
               />
               <h3 className="text-sm font-bold text-slate-800 mb-1">Profile Photo</h3>
               <p className="text-xs text-slate-500 leading-relaxed">
-                Add a professional photo. Recommended: Square, high-res JPG or PNG.
+                Add a professional photo. Recommended: Square, high-res JPG or PNG. Max 5 MB.
               </p>
+              {photoError && (
+                <p className="text-xs font-semibold text-red-600 mt-1.5">{photoError}</p>
+              )}
             </div>
           </div>
 

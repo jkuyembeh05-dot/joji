@@ -1,5 +1,6 @@
 import React from 'react';
 import { CVData } from '../types';
+import { safeMailto, safeUrl } from '../utils/url';
 import { Mail, Phone, MapPin, Globe, Github, Linkedin, ExternalLink, Camera, Code, Palette, Database } from 'lucide-react';
 
 interface TemplateProps {
@@ -8,6 +9,8 @@ interface TemplateProps {
 
 export const PortfolioTemplate: React.FC<TemplateProps> = ({ data }) => {
   const { personalInfo, experiences, educations, skills } = data;
+  const websiteUrl = safeUrl(personalInfo.website);
+  const mailtoUrl = safeMailto(personalInfo.email);
 
   // Category icons mapping
   const getCategoryIcon = (index: number) => {
@@ -63,10 +66,17 @@ export const PortfolioTemplate: React.FC<TemplateProps> = ({ data }) => {
               {/* Contact Icons */}
               <div className="flex flex-wrap gap-4 justify-center lg:justify-start">
                 {personalInfo.email && (
-                  <a href={`mailto:${personalInfo.email}`} className="flex items-center gap-2 bg-white/10 px-4 py-2 rounded-full hover:bg-white/20 transition-colors">
-                    <Mail size={16} />
-                    <span className="text-sm">{personalInfo.email}</span>
-                  </a>
+                  mailtoUrl ? (
+                    <a href={mailtoUrl} className="flex items-center gap-2 bg-white/10 px-4 py-2 rounded-full hover:bg-white/20 transition-colors">
+                      <Mail size={16} />
+                      <span className="text-sm">{personalInfo.email}</span>
+                    </a>
+                  ) : (
+                    <div className="flex items-center gap-2 bg-white/10 px-4 py-2 rounded-full">
+                      <Mail size={16} />
+                      <span className="text-sm">{personalInfo.email}</span>
+                    </div>
+                  )
                 )}
                 {personalInfo.phone && (
                   <div className="flex items-center gap-2 bg-white/10 px-4 py-2 rounded-full">
@@ -80,8 +90,8 @@ export const PortfolioTemplate: React.FC<TemplateProps> = ({ data }) => {
                     <span className="text-sm">{personalInfo.location}</span>
                   </div>
                 )}
-                {personalInfo.website && (
-                  <a href={personalInfo.website} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 bg-white/10 px-4 py-2 rounded-full hover:bg-white/20 transition-colors">
+                {websiteUrl && (
+                  <a href={websiteUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 bg-white/10 px-4 py-2 rounded-full hover:bg-white/20 transition-colors">
                     <Globe size={16} />
                     <span className="text-sm">Portfolio</span>
                   </a>

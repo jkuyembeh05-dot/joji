@@ -1,5 +1,6 @@
 import React from 'react';
 import { CVData } from '../types';
+import { safeMailto, safeUrl } from '../utils/url';
 import { Mail, Phone, MapPin, Globe, Heart, Zap, Award, Rocket } from 'lucide-react';
 
 interface TemplateProps {
@@ -8,6 +9,8 @@ interface TemplateProps {
 
 export const GradientCreativeTemplate: React.FC<TemplateProps> = ({ data }) => {
   const { personalInfo, experiences, educations, skills } = data;
+  const websiteUrl = safeUrl(personalInfo.website);
+  const mailtoUrl = safeMailto(personalInfo.email);
 
   return (
     <div className="bg-white text-slate-800 min-h-full font-sans overflow-hidden">
@@ -225,13 +228,15 @@ export const GradientCreativeTemplate: React.FC<TemplateProps> = ({ data }) => {
             </p>
             <div className="flex flex-wrap gap-4 justify-center">
               <a 
-                href={`mailto:${personalInfo.email || 'email@example.com'}`}
+                href={mailtoUrl ?? 'mailto:email@example.com'}
                 className="bg-white text-purple-600 px-8 py-3 rounded-full font-bold hover:bg-opacity-90 transition-colors shadow-lg"
               >
                 Get in Touch
               </a>
               <a 
-                href={personalInfo.website || '#'}
+                href={websiteUrl ?? '#'}
+                target={websiteUrl ? '_blank' : undefined}
+                rel={websiteUrl ? 'noopener noreferrer' : undefined}
                 className="bg-white/20 backdrop-blur text-white px-8 py-3 rounded-full font-bold hover:bg-white/30 transition-colors border-2 border-white/50"
               >
                 View Portfolio
