@@ -9,8 +9,9 @@ import { TimelineTemplate } from './templates/TimelineTemplate';
 import { SkillsDashboardTemplate } from './templates/SkillsDashboardTemplate';
 import { PortfolioTemplate } from './templates/PortfolioTemplate';
 import { GradientCreativeTemplate } from './templates/GradientCreativeTemplate';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import { CVData, TemplateId } from './types';
-import { Download, Layout, ZoomIn, ZoomOut, RotateCcw, Eye, FileText, Menu, X as CloseIcon } from 'lucide-react';
+import { AlertTriangle, Download, Layout, ZoomIn, ZoomOut, RotateCcw, Eye, FileText, Menu, X as CloseIcon } from 'lucide-react';
 
 const initialData: CVData = {
   personalInfo: {
@@ -33,12 +34,26 @@ function App() {
   const [zoom, setZoom] = useState(0.8);
   const [activeTab, setActiveTab] = useState<'edit' | 'preview'>('edit');
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [printError, setPrintError] = useState<string | null>(null);
   const componentRef = useRef<HTMLDivElement>(null);
 
-  const handlePrint = useReactToPrint({
+  const print = useReactToPrint({
     content: () => componentRef.current,
     documentTitle: `${data.personalInfo.fullName || 'CV'}_Resume`,
+    onBeforeGetContent: () => setPrintError(null),
+    onPrintError: (location, error) => {
+      console.error(`Failed to generate the PDF (${location}):`, error);
+      setPrintError('Could not generate the PDF. Please try again or use your browser\u2019s print dialog.');
+    },
   });
+
+  const handlePrint = () => {
+    if (!componentRef.current) {
+      setPrintError('The CV preview is not ready yet. Please wait a moment and try again.');
+      return;
+    }
+    print();
+  };
 
   const renderTemplate = () => {
     switch (template) {
@@ -65,6 +80,18 @@ function App() {
 
   return (
     <div className="min-h-screen bg-slate-100 flex flex-col font-sans">
+      {printError && (
+        <div
+          role="alert"
+          className="sticky top-0 z-[60] flex items-start gap-2 bg-red-50 border-b border-red-200 px-4 py-3 text-xs font-bold text-red-700"
+        >
+          <AlertTriangle size={16} className="flex-shrink-0 mt-0.5" />
+          <span className="flex-1">{printError}</span>
+          <button onClick={() => setPrintError(null)} aria-label="Dismiss error" className="text-red-500">
+            <CloseIcon size={16} />
+          </button>
+        </div>
+      )}
       {/* Mobile Header */}
       <header className="lg:hidden bg-white border-b border-slate-200 px-4 py-3 sticky top-0 z-50 flex justify-between items-center shadow-sm">
         <div className="flex items-center gap-2">
@@ -176,7 +203,9 @@ function App() {
         {/* Editor Sidebar */}
         <div className={`flex-1 lg:flex-none lg:w-[450px] overflow-y-auto bg-white border-r border-slate-200 shadow-xl z-10 transition-all duration-300 ${activeTab === 'edit' ? 'translate-x-0' : '-translate-x-full lg:translate-x-0 hidden lg:block'}`}>
           <div className="py-6 px-4 lg:py-8 lg:px-6">
-            <Editor data={data} onChange={setData} />
+            <ErrorBoundary title="The editor could not be displayed">
+              <Editor data={data} onChange={setData} />
+            </ErrorBoundary>
           </div>
         </div>
         
@@ -214,7 +243,9 @@ function App() {
           >
             <div className="w-[210mm] min-h-[297mm] bg-white shadow-[0_20px_50px_rgba(0,0,0,0.15)] rounded-sm overflow-hidden mb-12 flex-shrink-0">
               <div ref={componentRef} className="h-full">
-                {renderTemplate()}
+                <ErrorBoundary title="This template could not be rendered">
+                  {renderTemplate()}
+                </ErrorBoundary>
               </div>
             </div>
           </div>

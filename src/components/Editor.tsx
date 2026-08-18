@@ -1,5 +1,6 @@
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import { CVData, Experience, Education, Skill } from '../types';
+import { createId } from '../lib/id';
 import { Plus, Trash2, Upload, X, User, Briefcase, GraduationCap, Award } from 'lucide-react';
 
 interface EditorProps {
@@ -7,8 +8,11 @@ interface EditorProps {
   onChange: (data: CVData) => void;
 }
 
+const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
+
 export const Editor: React.FC<EditorProps> = ({ data, onChange }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [photoError, setPhotoError] = useState<string | null>(null);
 
   const handlePersonalInfoChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
@@ -20,19 +24,45 @@ export const Editor: React.FC<EditorProps> = ({ data, onChange }) => {
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        onChange({
-          ...data,
-          personalInfo: { ...data.personalInfo, profilePicture: reader.result as string },
-        });
-      };
+    if (!file) return;
+
+    setPhotoError(null);
+
+    if (!file.type.startsWith('image/')) {
+      setPhotoError('That file is not an image. Please choose a JPG or PNG.');
+      return;
+    }
+    if (file.size > MAX_PHOTO_BYTES) {
+      setPhotoError('That image is larger than 5 MB. Please choose a smaller file.');
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result !== 'string') {
+        setPhotoError('Could not read that image. Please try another file.');
+        return;
+      }
+      onChange({
+        ...data,
+        personalInfo: { ...data.personalInfo, profilePicture: reader.result },
+      });
+    };
+    reader.onerror = () => {
+      console.error('Failed to read profile picture:', reader.error);
+      setPhotoError(reader.error?.message ?? 'Could not read that image. Please try another file.');
+    };
+
+    try {
       reader.readAsDataURL(file);
+    } catch (error) {
+      console.error('Failed to read profile picture:', error);
+      setPhotoError('Could not read that image. Please try another file.');
     }
   };
 
   const removeProfilePicture = () => {
+    setPhotoError(null);
     onChange({
       ...data,
       personalInfo: { ...data.personalInfo, profilePicture: undefined },
@@ -44,7 +74,7 @@ export const Editor: React.FC<EditorProps> = ({ data, onChange }) => {
 
   const addExperience = () => {
     const newExp: Experience = {
-      id: crypto.randomUUID(),
+      id: createId(),
       company: '',
       position: '',
       location: '',
@@ -74,7 +104,7 @@ export const Editor: React.FC<EditorProps> = ({ data, onChange }) => {
 
   const addEducation = () => {
     const newEdu: Education = {
-      id: crypto.randomUUID(),
+      id: createId(),
       school: '',
       degree: '',
       location: '',
@@ -102,7 +132,7 @@ export const Editor: React.FC<EditorProps> = ({ data, onChange }) => {
   };
 
   const addSkill = () => {
-    const newSkill: Skill = { id: crypto.randomUUID(), name: '', level: 'Intermediate' };
+    const newSkill: Skill = { id: createId(), name: '', level: 'Intermediate' };
     onChange({ ...data, skills: [...data.skills, newSkill] });
   };
 
@@ -198,6 +228,11 @@ export const Editor: React.FC<EditorProps> = ({ data, onChange }) => {
               <p className="text-xs text-slate-500 leading-relaxed">
                 Add a professional photo. Recommended: Square, high-res JPG or PNG.
               </p>
+              {photoError && (
+                <p role="alert" className="mt-2 text-xs font-bold text-red-600">
+                  {photoError}
+                </p>
+              )}
             </div>
           </div>
 
